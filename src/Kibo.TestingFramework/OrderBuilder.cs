@@ -9,6 +9,7 @@ namespace Kibo.TestingFramework
         private string _customerEmail = $"test+{Guid.NewGuid()}@kibo.com";
         private string _tenantId = "tenant-abc-123";
         private List<LineItem> _lineItems = new();
+        private bool _forceEmptyItems = false;
 
         public OrderBuilder WithCustomerEmail(string email)
         {
@@ -28,9 +29,17 @@ namespace Kibo.TestingFramework
             return this;
         }
 
+        public OrderBuilder WithNoLineItems()
+        {
+            _forceEmptyItems = true;
+            _lineItems.Clear();
+            return this;
+        }
+
         public OrderBuilder WithLineItems(params LineItem[] items)
         {
             _lineItems = items.ToList();
+            if (items.Length == 0) _forceEmptyItems = true;
             return this;
         }
 
@@ -40,7 +49,9 @@ namespace Kibo.TestingFramework
             {
                 CustomerEmail = _customerEmail,
                 TenantId = _tenantId,
-                LineItems = _lineItems.Count > 0 ? _lineItems : new List<LineItem> { LineItemBuilder.Random().Build() }
+                LineItems = (_forceEmptyItems || _lineItems.Count > 0)
+                    ? _lineItems
+                    : new List<LineItem> { LineItemBuilder.Random().Build() }
             };
         }
     }
